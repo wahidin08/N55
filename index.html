@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Kanji JLPT N5 by wahidin</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            washi: '#FAF8F5',
+            indigojp: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              600: '#2E3A87',
+              700: '#1E2761',
+              800: '#161D4B',
+              900: '#0F1436',
+            },
+            vermilion: {
+              50: '#FFF1F0',
+              100: '#FFE0DD',
+              500: '#E0433E',
+              600: '#C8322D',
+            },
+            matcha: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              600: '#15803D',
+              700: '#166534',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#E5E0D8 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .kanji-glow {
+      text-shadow: 0 2px 14px rgba(30, 39, 97, 0.08);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.97); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Top Navigation & Controls -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigojp-700 text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm shrink-0">
+          五
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-indigojp-900 leading-tight">
+            Kuis Kanji JLPT N5 (Bab 1 – 11)
+          </h1>
+          <p id="header-subtitle" class="text-xs text-stone-500 font-medium">Semua Bab (1–11) • Pilihan Ganda (100 Soal)</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Auto-Audio Toggle -->
+        <button
+          id="btn-toggle-audio"
+          type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigojp-50 text-indigojp-700 border border-indigojp-100 hover:bg-indigojp-100 transition flex items-center gap-1.5 cursor-pointer"
+          title="Aktif/Nonaktifkan Suara Otomatis"
+        >
+          <span id="audio-toggle-icon">🔊</span>
+          <span class="hidden sm:inline" id="audio-toggle-label">Auto-Audio: ON</span>
+        </button>
+
+        <!-- Vocabulary Dictionary Drawer -->
+        <button
+          id="btn-vocab-drawer"
+          type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition flex items-center gap-1.5 cursor-pointer"
+          title="Lihat Daftar Semua Kosakata N5"
+        >
+          <svg class="w-4 h-4 text-indigojp-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Kamus (<span id="total-vocab-count">0</span>)</span>
+        </button>
+
+        <!-- Reshuffle Immediately -->
+        <button
+          id="btn-reshuffle-now"
+          type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-vermilion-50 hover:bg-vermilion-100 text-vermilion-600 border border-vermilion-200 transition flex items-center gap-1.5 cursor-pointer"
+          title="Acak Ulang 100 Soal Sekarang"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Acak Ulang</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chapter Filter Bar -->
+    <div class="max-w-4xl mx-auto px-4 pb-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="preset-filters">
+          <button type="button" data-preset="all" class="preset-tab px-3 py-1.5 rounded-full text-xs font-bold bg-indigojp-700 text-white shadow-sm transition whitespace-nowrap cursor-pointer">
+            Semua Bab (1–11)
+          </button>
+          <button type="button" data-preset="1-3" class="preset-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap cursor-pointer">
+            Bab 1–3
+          </button>
+          <button type="button" data-preset="4-6" class="preset-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap cursor-pointer">
+            Bab 4–6
+          </button>
+          <button type="button" data-preset="7-9" class="preset-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap cursor-pointer">
+            Bab 7–9
+          </button>
+          <button type="button" data-preset="10-11" class="preset-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap cursor-pointer">
+            Bab 10–11
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-bab-picker"
+          class="px-3 py-1.5 rounded-full text-xs font-bold bg-indigojp-50 text-indigojp-700 border border-indigojp-200 hover:bg-indigojp-100 transition whitespace-nowrap flex items-center gap-1 cursor-pointer shrink-0"
+        >
+          <span>Pilih Bab</span>
+          <span id="bab-picker-chevron" class="text-[10px] transition-transform">▼</span>
+        </button>
+      </div>
+
+      <!-- Expandable Multi-Select Bab 1-11 Grid -->
+      <div id="bab-picker-panel" class="hidden pt-2 pb-1 border-t border-stone-100 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="selected-bab-summary" class="text-xs font-semibold text-indigojp-900">
+            Terpilih: Semua Bab (1–11)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-bab-select-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigojp-700 text-white hover:bg-indigojp-800 transition cursor-pointer">
+              Pilih Semua
+            </button>
+            <button type="button" id="btn-bab-reset" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition cursor-pointer">
+              Reset (Bab 1)
+            </button>
+          </div>
+        </div>
+        <div id="bab-pills-grid" class="grid grid-cols-6 sm:grid-cols-11 gap-1.5 max-h-40 overflow-y-auto p-1">
+          <!-- 11 Chapter Pills generated via JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-indigojp-900 text-white text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 animate-pop">
+      <span id="toast-icon">🔀</span>
+      <span id="toast-message">100 soal berhasil diacak ulang!</span>
+    </div>
+
+    <!-- ACTIVE QUIZ VIEW -->
+    <section id="quiz-view" class="space-y-4 sm:space-y-5">
+      <!-- Score & Progress Header -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-bold text-indigojp-900">
+            Soal ke-<span id="current-num" class="text-base sm:text-lg text-indigojp-700">1</span>
+            <span class="text-stone-400 font-medium">dari 100</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-matcha-50 text-matcha-700 font-bold text-xs border border-matcha-100" title="Skor Benar">
+              ✓ <span id="score-correct">0</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-vermilion-50 text-vermilion-600 font-bold text-xs border border-vermilion-100" title="Skor Salah">
+              ✕ <span id="score-wrong">0</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs border border-amber-200/70" title="Streak Benar Beruntun">
+              🔥 <span id="score-streak">0</span>
+            </span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigojp-50 text-indigojp-700 font-bold text-xs border border-indigojp-100" title="Rekor Streak Terbaik">
+              🏆 <span id="best-streak">0</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigojp-600 to-vermilion-500 rounded-full transition-all duration-300" style="width: 1%;"></div>
+        </div>
+      </div>
+
+      <!-- Kanji Question Card -->
+      <div id="question-card" class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-stone-200/90 relative overflow-hidden animate-pop">
+        <!-- Decorative Top Accent -->
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigojp-700 via-indigojp-600 to-vermilion-500"></div>
+
+        <!-- Card Top Meta: Chapter Badge & Audio Button -->
+        <div class="flex items-center justify-between mb-4">
+          <span id="card-bab-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigojp-50 text-indigojp-700 border border-indigojp-100">
+            Kanji N5 • Bab 1
+          </span>
+
+          <button
+            id="btn-speak"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-indigojp-50 text-stone-700 hover:text-indigojp-700 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+            title="Dengarkan Pelafalan Jepang"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span>Dengar Pelafalan</span>
+          </button>
+        </div>
+
+        <!-- Main Kanji Display -->
+        <div class="text-center py-6 sm:py-8 my-2 rounded-2xl bg-washi border border-stone-200/70 px-3">
+          <div id="kanji-display" class="font-jp font-black text-5xl sm:text-6xl md:text-7xl text-indigojp-900 tracking-wider kanji-glow select-all">
+            山
+          </div>
+          <p id="kanji-hint-type" class="mt-3 text-xs text-stone-500 font-medium">
+            Pilih cara baca (Hiragana + Romaji) dan arti Bahasa Indonesia yang tepat
+          </p>
+        </div>
+
+        <!-- Multiple Choice Options (A, B, C, D) -->
+        <div class="mt-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-stone-700">
+              Pilihan Jawaban <span class="font-normal text-stone-400">(Cara Baca & Arti)</span>
+            </span>
+            <span class="text-[11px] font-medium text-stone-400 hidden sm:inline">
+              Pintasan: A–D atau 1–4
+            </span>
+          </div>
+
+          <div id="options-container" class="grid grid-cols-1 gap-2.5">
+            <!-- 4 Option Buttons rendered via JavaScript -->
+          </div>
+
+          <!-- Instant Feedback Banner -->
+          <div id="feedback-panel" class="hidden rounded-2xl p-4 border-2 animate-pop space-y-1.5 mt-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="feedback-title" class="font-extrabold text-sm sm:text-base"></span>
+              <button
+                type="button"
+                id="btn-speak-feedback"
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-indigojp-700 border border-stone-200 transition cursor-pointer shrink-0"
+              >
+                🔊 Putar Suara
+              </button>
+            </div>
+            <p id="feedback-detail" class="text-xs sm:text-sm text-stone-700 font-medium"></p>
+          </div>
+
+          <!-- Next Button -->
+          <div id="post-submit-actions" class="hidden pt-2">
+            <button
+              type="button"
+              id="btn-next"
+              class="w-full py-3.5 px-5 rounded-2xl bg-indigojp-700 hover:bg-indigojp-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigojp-700/20 transition cursor-pointer"
+            >
+              Soal Berikutnya →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcut Tip -->
+      <p class="text-center text-xs text-stone-400">
+        Tips Keyboard: Tekan <kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600 font-mono">A-D</kbd> atau <kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600 font-mono">1-4</kbd> untuk menjawab, lalu <kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600 font-mono">Enter</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600 font-mono">Spasi</kbd> untuk lanjut.
+      </p>
+    </section>
+
+    <!-- SUMMARY / COMPLETION VIEW (After 100 Questions) -->
+    <section id="summary-view" class="hidden animate-pop space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-stone-200 text-center space-y-5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-matcha-600 via-indigojp-600 to-vermilion-500"></div>
+
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigojp-50 text-indigojp-700 flex items-center justify-center text-3xl shadow-inner">
+          🎉
+        </div>
+
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-matcha-50 text-matcha-700 border border-matcha-100">
+            Sesi 100 Soal Selesai!
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-indigojp-900 mt-2">
+            お疲れ様でした！
+          </h2>
+          <p class="text-sm text-stone-500 mt-1">
+            Kamu telah menyelesaikan 100 soal Kanji JLPT N5.
+          </p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div class="p-3.5 rounded-2xl bg-matcha-50 border border-matcha-100">
+            <div class="text-xs font-semibold text-matcha-700">Benar</div>
+            <div id="final-correct" class="text-2xl sm:text-3xl font-black text-matcha-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-vermilion-50 border border-vermilion-100">
+            <div class="text-xs font-semibold text-vermilion-600">Salah</div>
+            <div id="final-wrong" class="text-2xl sm:text-3xl font-black text-vermilion-600 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-indigojp-50 border border-indigojp-100">
+            <div class="text-xs font-semibold text-indigojp-700">Akurasi</div>
+            <div id="final-accuracy" class="text-2xl sm:text-3xl font-black text-indigojp-700 mt-0.5">0%</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80">
+            <div class="text-xs font-semibold text-amber-700">Max Streak</div>
+            <div id="final-streak" class="text-2xl sm:text-3xl font-black text-amber-700 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Auto Reshuffle Countdown Box -->
+        <div class="bg-washi rounded-2xl p-4 border border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-stone-800">
+              Pengacakan Otomatis Sesi Baru
+            </div>
+            <div id="auto-reshuffle-status" class="text-xs text-stone-500">
+              Otomatis mengacak 100 soal baru dalam <span id="countdown-sec" class="font-bold text-indigojp-700">5</span> detik...
+            </div>
+          </div>
+          <button
+            type="button"
+            id="btn-toggle-auto"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition whitespace-nowrap cursor-pointer"
+          >
+            Jeda Otomatis
+          </button>
+        </div>
+
+        <!-- Primary Restart & Reshuffle Buttons -->
+        <div class="pt-1 flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            id="btn-restart-shuffled"
+            class="flex-1 py-4 px-6 rounded-2xl bg-indigojp-700 hover:bg-indigojp-800 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigojp-700/25 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Mulai 100 Soal Acak Baru</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-practice-mistakes"
+            class="hidden py-4 px-5 rounded-2xl bg-vermilion-50 hover:bg-vermilion-100 text-vermilion-600 border border-vermilion-200 font-bold text-sm transition cursor-pointer"
+          >
+            Latih Ulang yang Salah
+          </button>
+        </div>
+      </div>
+
+      <!-- Mistakes Review List -->
+      <div id="mistakes-container" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base sm:text-lg text-indigojp-900">
+            Daftar Kanji yang Salah Dijawab (<span id="mistakes-count">0</span>)
+          </h3>
+        </div>
+        <div id="mistakes-list" class="divide-y divide-stone-100 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Vocabulary Reference Modal -->
+  <div id="vocab-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[88vh] rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-washi">
+        <div>
+          <h2 class="text-lg font-extrabold text-indigojp-900">Kamus Kosakata Kanji N5 (Bab 1–11)</h2>
+          <p class="text-xs text-stone-500">Menampilkan <span id="modal-filtered-count" class="font-bold text-indigojp-700">0</span> dari <span id="modal-total-count">0</span> kosakata lengkap</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-2 rounded-xl bg-stone-200/70 hover:bg-stone-300 text-stone-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-stone-100 bg-white flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="vocab-search"
+          type="text"
+          placeholder="Cari kanji, hiragana, romaji, atau arti..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-indigojp-600"
+        />
+        <select
+          id="vocab-bab-filter"
+          class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700 bg-stone-50 focus:outline-none focus:border-indigojp-600 cursor-pointer"
+        >
+          <option value="all">Semua Bab (1–11)</option>
+          <!-- Options 1..11 generated via JS -->
+        </select>
+      </div>
+
+      <div id="vocab-list-body" class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50/50">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VOCABULARY DATABASE: KANJI N5 BAB 1 – 11
+    // =========================================================================
+    const RAW_CHAPTER_DATA = {
+      1: [
+        ["山", "やま", "yama", "Gunung"],
+        ["ふじ山", "ふじさん", "fujisan", "Gunung Fuji"],
+        ["登山", "とざん", "tozan", "Mendaki gunung"],
+        ["川", "かわ", "kawa", "Sungai"],
+        ["山川さん", "やまかわさん", "yamakawa-san", "Tuan Yamakawa"],
+        ["インダス川", "インダスがわ", "indasu-gawa", "Sungai Indus"],
+        ["田んぼ", "たんぼ", "tanbo", "Sawah"],
+        ["山田さん", "やまださん", "yamada-san", "Tuan Yamada"],
+        ["水田", "すいでん", "suiden", "Sawah berair"],
+        ["油田", "ゆでん", "yuden", "Tambang minyak"],
+        ["日", "ひ", "hi", "Hari"],
+        ["日曜日", "にちようび", "nichiyoubi", "Hari Minggu"],
+        ["日本", "にほん", "nihon", "Jepang"],
+        ["休日", "きゅうじつ", "kyuujitsu", "Hari libur"],
+        ["月", "つき", "tsuki", "Bulan"],
+        ["月曜日", "げつようび", "getsuyoubi", "Hari Senin"],
+        ["一月", "いちがつ", "ichigatsu", "Bulan Januari"],
+        ["今月", "こんげつ", "kongetsu", "Bulan ini"],
+        ["火", "ひ", "hi", "Api"],
+        ["火曜日", "かようび", "kayoubi", "Hari Selasa"],
+        ["火山", "かざん", "kazan", "Gunung berapi"],
+        ["火事", "かじ", "kaji", "Kebakaran"],
+        ["水", "みず", "mizu", "Air"],
+        ["水曜日", "すいようび", "suiyoubi", "Hari Rabu"],
+        ["水道", "すいどう", "suidou", "Irigasi / saluran air"],
+        ["木", "き", "ki", "Pohon"],
+        ["木曜日", "もくようび", "mokuyoubi", "Hari Kamis"],
+        ["お金", "おかね", "okane", "Uang"],
+        ["金", "きん", "kin", "Emas"],
+        ["金曜日", "きんようび", "kinyoubi", "Hari Jumat"],
+        ["土", "つち", "tsuchi", "Tanah"],
+        ["土曜日", "どようび", "doyoubi", "Hari Sabtu"],
+        ["土地", "とち", "tochi", "Daratan / tanah"]
+      ],
+      2: [
+        ["一", "いち", "ichi", "Satu"],
+        ["一日", "ついたち", "tsuitachi", "Tanggal 1"],
+        ["一日", "いちにち", "ichinichi", "Satu hari"],
+        ["二つ", "ふたつ", "futatsu", "Dua buah"],
+        ["二月", "にがつ", "nigatsu", "Bulan Februari"],
+        ["二日", "ふつか", "futsuka", "Tanggal 2"],
+        ["二人", "ふたり", "futari", "Dua orang"],
+        ["三つ", "みっつ", "mittsu", "Tiga buah"],
+        ["三月", "さんがつ", "sangatsu", "Bulan Maret"],
+        ["三日", "みっか", "mikka", "Tanggal 3"],
+        ["三角", "さんかく", "sankaku", "Segitiga"],
+        ["四", "よん", "yon", "Empat"],
+        ["四つ", "よっつ", "yottsu", "Empat buah"],
+        ["四月", "しがつ", "shigatsu", "Bulan April"],
+        ["四日", "よっか", "yokka", "Tanggal 4"],
+        ["五つ", "いつつ", "itsutsu", "Lima buah"],
+        ["五月", "ごがつ", "gogatsu", "Bulan Mei"],
+        ["五日", "いつか", "itsuka", "Tanggal 5"],
+        ["六つ", "むっつ", "muttsu", "Enam buah"],
+        ["六月", "ろくがつ", "rokugatsu", "Bulan Juni"],
+        ["六日", "むいか", "muika", "Tanggal 6"],
+        ["六本木", "ろっぽんぎ", "roppongi", "Kota Roppongi"],
+        ["七", "なな", "nana", "Tujuh"],
+        ["七つ", "ななつ", "nanatsu", "Tujuh buah"],
+        ["七月", "しちがつ", "shichigatsu", "Bulan Juli"],
+        ["七日", "なのか", "nanoka", "Tanggal 7"],
+        ["八つ", "やっつ", "yattsu", "Delapan buah"],
+        ["八月", "はちがつ", "hachigatsu", "Bulan Agustus"],
+        ["八日", "ようか", "youka", "Tanggal 8"],
+        ["八百屋", "やおや", "yaoya", "Toko sayuran"],
+        ["九つ", "ここのつ", "kokonotsu", "Sembilan buah"],
+        ["九月", "くがつ", "kugatsu", "Bulan September"],
+        ["九日", "ここのか", "kokonoka", "Tanggal 9"],
+        ["九州", "きゅうしゅう", "kyuushuu", "Pulau Kyushu"],
+        ["十", "じゅう", "juu", "Sepuluh"],
+        ["十月", "じゅうがつ", "juugatsu", "Bulan Oktober"],
+        ["十日", "とおか", "tooka", "Tanggal 10"],
+        ["十分な", "じゅうぶんな", "juubunna", "Cukup"]
+      ],
+      3: [
+        ["百", "ひゃく", "hyaku", "Seratus"],
+        ["三百", "さんびゃく", "sanbyaku", "Tiga ratus"],
+        ["百科事典", "ひゃっかじてん", "hyakkajiten", "Ensiklopedia"],
+        ["千", "せん", "sen", "Seribu"],
+        ["二千", "にせん", "nisen", "Dua ribu"],
+        ["三千", "さんぜん", "sanzen", "Tiga ribu"],
+        ["千葉県", "ちばけん", "chibaken", "Prefektur Chiba"],
+        ["万", "まん", "man", "Puluhan ribu"],
+        ["一万", "いちまん", "ichiman", "Sepuluh ribu"],
+        ["万国", "ばんこく", "bankoku", "Seluruh negara"],
+        ["万年筆", "まんねんひつ", "mannenhitsu", "Pulpen"],
+        ["円", "えん", "en", "Yen"],
+        ["四万円", "よんまんえん", "yonman-en", "Empat puluh ribu yen"],
+        ["円高", "えんだか", "endaka", "Yen yang menguat"],
+        ["年", "とし", "toshi", "Tahun"],
+        ["二千年", "にせんねん", "nisennen", "Tahun dua ribu"],
+        ["来年", "らいねん", "rainen", "Tahun depan"],
+        ["年金", "ねんきん", "nenkin", "Uang pensiun"],
+        ["上", "うえ", "ue", "Atas"],
+        ["上がる", "あがる", "agaru", "Naik"],
+        ["水上スキー", "すいじょうスキー", "suijou sukii", "Ski air"],
+        ["上着", "うわぎ", "uwagi", "Jaket"],
+        ["下", "した", "shita", "Bawah"],
+        ["下がる", "さがる", "sagaru", "Menurun"],
+        ["上下", "じょうげ", "jouge", "Atas dan bawah"],
+        ["地下鉄", "ちかてつ", "chikatetsu", "Kereta bawah tanah"],
+        ["中", "なか", "naka", "Dalam"],
+        ["一日中", "いちにちじゅう", "ichinichijuu", "Satu harian"],
+        ["中学", "ちゅうがく", "chuugaku", "SMP"],
+        ["中心", "ちゅうしん", "chuushin", "Tengah, pusat"],
+        ["半年", "はんとし", "hantoshi", "Setengah tahun"],
+        ["半分", "はんぶん", "hanbun", "Setengah bagian"],
+        ["四時半", "よじはん", "yojihan", "Jam setengah lima"],
+        ["半日", "はんにち", "hannichi", "Setengah hari"],
+        ["分ける", "わける", "wakeru", "Membagi"],
+        ["分かる", "わかる", "wakaru", "Mengerti"],
+        ["10分", "じゅっぷん", "juppun", "Sepuluh menit"],
+        ["十分", "じゅうぶん", "juubun", "Cukup"]
+      ],
+      4: [
+        ["人", "ひと", "hito", "Orang"],
+        ["一人", "ひとり", "hitori", "Satu orang"],
+        ["三人", "さんにん", "sannin", "Tiga orang"],
+        ["日本人", "にほんじん", "nihonjin", "Orang Jepang"],
+        ["子ども", "こども", "kodomo", "Anak"],
+        ["女子", "じょし", "joshi", "Perempuan / siswi"],
+        ["親子", "おやこ", "oyako", "Orang tua dan anak"],
+        ["調子", "ちょうし", "choushi", "Keadaan"],
+        ["女の人", "おんなのひと", "onna no hito", "Wanita"],
+        ["女の子", "おんなのこ", "onna no ko", "Anak perempuan"],
+        ["女性", "じょせい", "josei", "Perempuan"],
+        ["男の子", "おとこのこ", "otoko no ko", "Anak laki-laki"],
+        ["男女", "だんじょ", "danjo", "Laki-laki dan perempuan"],
+        ["長男", "ちょうなん", "chounan", "Anak laki-laki pertama"],
+        ["男性", "だんせい", "dansei", "Laki-laki"],
+        ["目", "め", "me", "Mata"],
+        ["一日目", "いちにちめ", "ichinichime", "Hari pertama"],
+        ["目薬", "めぐすり", "megusuri", "Obat mata"],
+        ["目的", "もくてき", "mokuteki", "Tujuan"],
+        ["口", "くち", "kuchi", "Mulut"],
+        ["入口", "いりぐち", "iriguchi", "Pintu masuk"],
+        ["人口", "じんこう", "jinkou", "Populasi"],
+        ["非常口", "ひじょうぐち", "hijouguchi", "Pintu darurat"],
+        ["耳", "みみ", "mimi", "Telinga / kuping"],
+        ["耳鼻科", "じびか", "jibika", "THT"],
+        ["手", "て", "te", "Tangan"],
+        ["上手", "じょうず", "jouzu", "Pandai"],
+        ["下手", "へた", "heta", "Tidak pandai"],
+        ["手紙", "てがみ", "tegami", "Surat"],
+        ["足", "あし", "ashi", "Kaki"],
+        ["一足", "いっそく", "issoku", "Satu pasang"],
+        ["足りる", "たりる", "tariru", "Cukup"],
+        ["遠足", "えんそく", "ensoku", "Tamasya"],
+        ["力", "ちから", "chikara", "Tenaga"],
+        ["水力", "すいりょく", "suiryoku", "Tenaga air"],
+        ["体力", "たいりょく", "tairyoku", "Kekuatan fisik"]
+      ],
+      5: [
+        ["父", "ちち", "chichi", "Ayah"],
+        ["お父さん", "おとうさん", "otousan", "Ayah orang lain"],
+        ["父親", "ちちおや", "chichioya", "Ayah"],
+        ["母", "はは", "haha", "Ibu"],
+        ["お母さん", "おかあさん", "okaasan", "Ibu orang lain"],
+        ["父母", "ふぼ", "fubo", "Orang tua"],
+        ["母国", "ぼこく", "bokoku", "Negara kelahiran"],
+        ["先", "さき", "saki", "Duluan / depan"],
+        ["先月", "せんげつ", "sengetsu", "Bulan lalu"],
+        ["先輩", "せんぱい", "senpai", "Senior"],
+        ["生まれる", "うまれる", "umareru", "Lahir"],
+        ["先生", "せんせい", "sensei", "Guru"],
+        ["生きる", "いきる", "ikiru", "Hidup"],
+        ["生活", "せいかつ", "seikatsu", "Kehidupan"],
+        ["学生", "がくせい", "gakusei", "Pelajar"],
+        ["大学", "だいがく", "daigaku", "Universitas"],
+        ["科学", "かがく", "kagaku", "Ilmu pengetahuan"],
+        ["留学する", "りゅうがくする", "ryuugaku suru", "Belajar ke luar negeri"],
+        ["学校", "がっこう", "gakkou", "Sekolah"],
+        ["校長", "こうちょう", "kouchou", "Kepala sekolah"],
+        ["小学校", "しょうがっこう", "shougakkou", "Sekolah dasar"],
+        ["母校", "ぼこう", "bokou", "Almamater"],
+        ["友達", "ともだち", "tomodachi", "Teman"],
+        ["友人", "ゆうじん", "yuujin", "Teman"],
+        ["親友", "しんゆう", "shin'yuu", "Sahabat"],
+        ["本", "ほん", "hon", "Buku"],
+        ["本屋", "ほんや", "hon'ya", "Toko buku"],
+        ["山本さん", "やまもとさん", "yamamoto-san", "Tuan Yamamoto"],
+        ["毎日", "まいにち", "mainichi", "Setiap hari"],
+        ["毎月", "まいつき", "maitsuki", "Setiap bulan"],
+        ["毎年", "まいとし", "maitoshi", "Setiap tahun"],
+        ["毎朝", "まいあさ", "maiasa", "Setiap pagi"],
+        ["何", "なに", "nani", "Apa"],
+        ["何月", "なんがつ", "nangatsu", "Bulan berapa"],
+        ["何人", "なんにん", "nannin", "Berapa orang"],
+        ["何時", "なんじ", "nanji", "Jam berapa"]
+      ],
+      6: [
+        ["前", "まえ", "mae", "Depan"],
+        ["三日前", "みっかまえ", "mikkamae", "3 hari lalu"],
+        ["前半", "ぜんはん", "zenhan", "Paruh pertama"],
+        ["後", "あと", "ato", "Nanti, setelah"],
+        ["後ろ", "うしろ", "ushiro", "Belakang"],
+        ["前後", "ぜんご", "zengo", "Depan dan belakang"],
+        ["最後", "さいご", "saigo", "Terakhir"],
+        ["外", "そと", "soto", "Luar"],
+        ["外国", "がいこく", "gaikoku", "Luar negeri"],
+        ["左", "ひだり", "hidari", "Kiri"],
+        ["左側", "ひだりがわ", "hidarigawa", "Sebelah kiri"],
+        ["右", "みぎ", "migi", "Kanan"],
+        ["右手", "みぎて", "migite", "Tangan kanan"],
+        ["左右", "さゆう", "sayuu", "Kiri dan kanan"],
+        ["右側", "みぎがわ", "migigawa", "Sebelah kanan"],
+        ["東", "ひがし", "higashi", "Timur"],
+        ["東口", "ひがしぐち", "higashiguchi", "Pintu timur"],
+        ["東京", "とうきょう", "toukyou", "Tokyo"],
+        ["東洋", "とうよう", "touyou", "Ala timur"],
+        ["西", "にし", "nishi", "Barat"],
+        ["西口", "にしぐち", "nishiguchi", "Pintu barat"],
+        ["東西", "とうざい", "touzai", "Timur dan barat"],
+        ["西洋", "せいよう", "seiyou", "Ala barat"],
+        ["南", "みなみ", "minami", "Selatan"],
+        ["南口", "みなみぐち", "minamiguchi", "Pintu selatan"],
+        ["東南アジア", "とうなんアジア", "tounan ajia", "Asia Tenggara"],
+        ["南極", "なんきょく", "nankyoku", "Kutub Selatan"],
+        ["北", "きた", "kita", "Utara"],
+        ["北口", "きたぐち", "kitaguchi", "Pintu utara"],
+        ["南北", "なんぼく", "nanboku", "Selatan dan utara"],
+        ["北海道", "ほっかいどう", "hokkaidou", "Hokkaido"],
+        ["名前", "なまえ", "namae", "Nama"],
+        ["十名", "じゅうめい", "juumei", "10 orang"],
+        ["有名", "ゆうめい", "yuumei", "Terkenal"]
+      ],
+      7: [
+        ["牛", "うし", "ushi", "Sapi"],
+        ["水牛", "すいぎゅう", "suigyuu", "Kerbau"],
+        ["牛肉", "ぎゅうにく", "gyuuniku", "Daging sapi"],
+        ["牛乳", "ぎゅうにゅう", "gyuunyuu", "Susu sapi"],
+        ["馬", "うま", "uma", "Kuda"],
+        ["馬車", "ばしゃ", "basha", "Kereta kuda"],
+        ["トロイの木馬", "とろいのもくば", "toroi no mokuba", "Kuda kayu Troya"],
+        ["乗馬", "じょうば", "jouba", "Berkuda"],
+        ["魚", "さかな", "sakana", "Ikan"],
+        ["金魚", "きんぎょ", "kingyo", "Ikan emas"],
+        ["人魚", "にんぎょ", "ningyo", "Ikan duyung"],
+        ["貝", "かい", "kai", "Kerang"],
+        ["貝がら", "かいがら", "kaigara", "Cangkang kerang"],
+        ["雨", "あめ", "ame", "Hujan"],
+        ["大雨", "おおあめ", "ooame", "Hujan deras"],
+        ["雨季", "うき", "uki", "Musim hujan"],
+        ["天気", "てんき", "tenki", "Cuaca"],
+        ["天", "てん", "ten", "Langit / surga"],
+        ["天国", "てんごく", "tengoku", "Surga"],
+        ["人気", "にんき", "ninki", "Populer / terkenal"],
+        ["気をつける", "きをつける", "ki o tsukeru", "Berhati-hati"],
+        ["気持ち", "きもち", "kimochi", "Perasaan"],
+        ["車", "くるま", "kuruma", "Mobil"],
+        ["電車", "でんしゃ", "densha", "Kereta"],
+        ["自動車", "じどうしゃ", "jidousha", "Mobil"],
+        ["門", "もん", "mon", "Gerbang"],
+        ["正門", "せいもん", "seimon", "Gerbang utama"],
+        ["専門", "せんもん", "senmon", "Jurusan"],
+        ["午後", "ごご", "gogo", "PM / sore"],
+        ["午前", "ごぜん", "gozen", "AM / pagi"]
+      ],
+      8: [
+        ["大きい", "おおきい", "ookii", "Besar"],
+        ["アジア大会", "アジアたいかい", "ajia taikai", "Asian Games"],
+        ["大人", "おとな", "otona", "Orang dewasa"],
+        ["小さい", "ちいさい", "chiisai", "Kecil"],
+        ["小川", "おがわ", "ogawa", "Sungai kecil"],
+        ["子犬", "こいぬ", "koinu", "Anak anjing"],
+        ["高い", "たかい", "takai", "Tinggi, mahal"],
+        ["高校生", "こうこうせい", "koukousei", "Siswa SMA"],
+        ["安い", "やすい", "yasui", "Murah"],
+        ["安心する", "あんしんする", "anshin suru", "Merasa tenang"],
+        ["安全", "あんぜん", "anzen", "Aman"],
+        ["新しい", "あたらしい", "atarashii", "Baru"],
+        ["新聞", "しんぶん", "shinbun", "Koran"],
+        ["新人", "しんじん", "shinjin", "Orang baru"],
+        ["新年", "しんねん", "shinnen", "Tahun baru"],
+        ["古い", "ふるい", "furui", "Lama, kuno"],
+        ["中古車", "ちゅうこしゃ", "chuukosha", "Mobil bekas"],
+        ["長い", "ながい", "nagai", "Panjang"],
+        ["社長", "しゃちょう", "shachou", "Kepala perusahaan"],
+        ["学長", "がくちょう", "gakuchou", "Rektor"],
+        ["多い", "おおい", "ooi", "Banyak"],
+        ["多少", "たしょう", "tashou", "Sedikit banyak"],
+        ["多数決", "たすうけつ", "tasuuketsu", "Keputusan suara terbanyak"],
+        ["少ない", "すくない", "sukunai", "Sedikit"],
+        ["少し", "すこし", "sukoshi", "Sedikit"],
+        ["少年", "しょうねん", "shounen", "Anak laki-laki"],
+        ["少女", "しょうじょ", "shoujo", "Anak perempuan"],
+        ["早い", "はやい", "hayai", "Cepat"],
+        ["早朝", "そうちょう", "souchou", "Subuh"],
+        ["早送り", "はやおくり", "hayaokuri", "Putar percepat"]
+      ],
+      9: [
+        ["行く", "いく", "iku", "Pergi"],
+        ["銀行", "ぎんこう", "ginkou", "Bank"],
+        ["行う", "おこなう", "okonau", "Menyelenggarakan"],
+        ["来る", "くる", "kuru", "Datang"],
+        ["来週", "らいしゅう", "raishuu", "Minggu depan"],
+        ["将来", "しょうらい", "shourai", "Masa depan"],
+        ["食べる", "たべる", "taberu", "Makan"],
+        ["外食する", "がいしょくする", "gaishoku suru", "Makan di luar"],
+        ["食料品", "しょくりょうひん", "shokuryouhin", "Bahan makanan"],
+        ["食堂", "しょくどう", "shokudou", "Kantin"],
+        ["見る", "みる", "miru", "Melihat"],
+        ["見せる", "みせる", "miseru", "Memperlihatkan"],
+        ["見学する", "けんがくする", "kengaku suru", "Meninjau / studi banding"],
+        ["意見", "いけん", "iken", "Pendapat"],
+        ["入る", "はいる", "hairu", "Masuk"],
+        ["入れる", "いれる", "ireru", "Memasukkan"],
+        ["入学する", "にゅうがくする", "nyuugaku suru", "Masuk sekolah"],
+        ["出る", "でる", "deru", "Keluar"],
+        ["出す", "だす", "dasu", "Mengeluarkan"],
+        ["出口", "でぐち", "deguchi", "Pintu keluar"],
+        ["出席する", "しゅっせきする", "shusseki suru", "Menghadiri"],
+        ["立つ", "たつ", "tatsu", "Berdiri"],
+        ["国立大学", "こくりつだいがく", "kokuritsu daigaku", "Universitas negeri"],
+        ["書く", "かく", "kaku", "Menulis, melukis"],
+        ["読書", "どくしょ", "dokusho", "Membaca"],
+        ["辞書", "じしょ", "jisho", "Kamus"],
+        ["言う", "いう", "iu", "Berkata"],
+        ["言語", "げんご", "gengo", "Bahasa"],
+        ["伝言", "でんごん", "dengon", "Pesan"],
+        ["飲む", "のむ", "nomu", "Minum"],
+        ["飲み物", "のみもの", "nomimono", "Minuman"],
+        ["飲食店", "いんしょくてん", "inshokuten", "Restoran"]
+      ],
+      10: [
+        ["話す", "はなす", "hanasu", "Berbicara"],
+        ["話", "はなし", "hanashi", "Cerita"],
+        ["電話", "でんわ", "denwa", "Telepon"],
+        ["会話", "かいわ", "kaiwa", "Percakapan"],
+        ["読む", "よむ", "yomu", "Membaca"],
+        ["日本語", "にほんご", "nihongo", "Bahasa Jepang"],
+        ["中国語", "ちゅうごくご", "chuugokugo", "Bahasa Mandarin"],
+        ["外国語", "がいこくご", "gaikokugo", "Bahasa asing"],
+        ["間", "あいだ", "aida", "Antara"],
+        ["時間", "じかん", "jikan", "Waktu / jam"],
+        ["一年間", "いちねんかん", "ichinenkan", "Satu tahun"],
+        ["間に合う", "まにあう", "maniau", "Tepat waktu"],
+        ["聞く", "きく", "kiku", "Mendengar"],
+        ["聞こえる", "きこえる", "kikoeru", "Terdengar"],
+        ["買う", "かう", "kau", "Membeli"],
+        ["買い物する", "かいものする", "kaimono suru", "Berbelanja"],
+        ["売買する", "ばいばいする", "baibai suru", "Jual beli"],
+        ["休む", "やすむ", "yasumu", "Berlibur / istirahat"],
+        ["休み", "やすみ", "yasumi", "Libur"],
+        ["夏休み", "なつやすみ", "natsuyasumi", "Libur musim panas"],
+        ["時", "とき", "toki", "Ketika, saat"],
+        ["四時", "よじ", "yoji", "Jam 4"],
+        ["一時間", "いちじかん", "ichijikan", "1 jam"],
+        ["時計", "とけい", "tokei", "Jam"],
+        ["一週間", "いっしゅうかん", "isshuukan", "Satu minggu"],
+        ["先週", "せんしゅう", "senshuu", "Minggu lalu"],
+        ["今週", "こんしゅう", "konshuu", "Minggu ini"],
+        ["道", "みち", "michi", "Jalan"],
+        ["車道", "しゃどう", "shadou", "Jalan raya"],
+        ["書道", "しょどう", "shodou", "Kaligrafi"]
+      ],
+      11: [
+        ["今", "いま", "ima", "Sekarang"],
+        ["今年", "ことし", "kotoshi", "Tahun ini"],
+        ["今日", "きょう", "kyou", "Hari ini"],
+        ["会う", "あう", "au", "Bertemu"],
+        ["新年会", "しんねんかい", "shinnenkai", "Pesta tahun baru"],
+        ["会議", "かいぎ", "kaigi", "Rapat"],
+        ["社会", "しゃかい", "shakai", "Masyarakat"],
+        ["会社", "かいしゃ", "kaisha", "Perusahaan"],
+        ["神社", "じんじゃ", "jinja", "Kuil Shinto"],
+        ["店", "みせ", "mise", "Toko"],
+        ["店員", "てんいん", "ten'in", "Pegawai toko"],
+        ["売店", "ばいてん", "baiten", "Kios"],
+        ["駅", "えき", "eki", "Stasiun"],
+        ["駅長", "えきちょう", "ekichou", "Kepala stasiun"],
+        ["駅前", "えきまえ", "ekimae", "Sekitar / depan stasiun"],
+        ["花", "はな", "hana", "Bunga"],
+        ["花見", "はなみ", "hanami", "Melihat bunga"],
+        ["花火", "はなび", "hanabi", "Kembang api"],
+        ["花屋", "はなや", "hanaya", "Toko bunga"],
+        ["国", "くに", "kuni", "Negara"],
+        ["中国", "ちゅうごく", "chuugoku", "China"],
+        ["国際会議", "こくさいかいぎ", "kokusai kaigi", "Rapat internasional"],
+        ["白い", "しろい", "shiroi", "Putih"],
+        ["白書", "はくしょ", "hakusho", "Buku putih / laporan resmi"],
+        ["真っ白", "まっしろ", "masshiro", "Putih sekali"],
+        ["空", "そら", "sora", "Langit"],
+        ["空気", "くうき", "kuuki", "Udara"],
+        ["大空", "おおぞら", "oozora", "Langit luas"],
+        ["空港", "くうこう", "kuukou", "Bandara"],
+        ["電気", "でんき", "denki", "Listrik"],
+        ["電池", "でんち", "denchi", "Baterai"]
+      ]
+    };
+
+    // Flatten RAW_CHAPTER_DATA into normalized VOCAB_DATA array with { id, bab, kanji, hiragana, romaji, arti }
+    const VOCAB_DATA = [];
+    let autoIdCounter = 1;
+    Object.keys(RAW_CHAPTER_DATA).forEach(babKey => {
+      const babNum = Number(babKey);
+      RAW_CHAPTER_DATA[babKey].forEach(([kanji, hiragana, romaji, arti]) => {
+        VOCAB_DATA.push({
+          id: autoIdCounter++,
+          bab: babNum,
+          kanji,
+          hiragana,
+          romaji,
+          arti
+        });
+      });
+    });
+
+    const ALL_BABS = Array.from({ length: 11 }, (_, idx) => idx + 1);
+    const TOTAL_QUESTIONS = 100;
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+    const STORAGE_KEY = 'kanji_n5_quiz_prefs_v1';
+
+    // =========================================================================
+    // 2. QUIZ STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    let selectedBabs = new Set(ALL_BABS);
+    let activePreset = 'all';
+    let quizQueue = [];
+    let currentIndex = 0;
+    let currentOptions = [];
+    let correctCount = 0;
+    let wrongCount = 0;
+    let streakCount = 0;
+    let sessionMaxStreak = 0;
+    let bestStreakAllTime = 0;
+    let isAnswered = false;
+    let autoAudioEnabled = true;
+    let sessionMistakes = [];
+    let autoReshuffleTimer = null;
+    let autoReshuffleSeconds = 5;
+    let autoReshufflePaused = false;
+    let babPickerOpen = false;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.bestStreak === 'number' && parsed.bestStreak > 0) {
+          bestStreakAllTime = parsed.bestStreak;
+        }
+        if (typeof parsed.autoAudio === 'boolean') {
+          autoAudioEnabled = parsed.autoAudio;
+        }
+        if (Array.isArray(parsed.selectedBabs) && parsed.selectedBabs.length > 0) {
+          const valid = parsed.selectedBabs.filter(b => ALL_BABS.includes(b));
+          if (valid.length > 0) {
+            selectedBabs = new Set(valid);
+            activePreset = typeof parsed.activePreset === 'string' ? parsed.activePreset : 'custom';
+          }
+        }
+      } catch (e) {
+        // Ignore storage access errors
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bestStreak: bestStreakAllTime,
+          autoAudio: autoAudioEnabled,
+          selectedBabs: Array.from(selectedBabs),
+          activePreset
+        }));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const elHeaderSubtitle = document.getElementById('header-subtitle');
+    const elTotalVocabCount = document.getElementById('total-vocab-count');
+    const elQuizView = document.getElementById('quiz-view');
+    const elSummaryView = document.getElementById('summary-view');
+    const elCurrentNum = document.getElementById('current-num');
+    const elScoreCorrect = document.getElementById('score-correct');
+    const elScoreWrong = document.getElementById('score-wrong');
+    const elScoreStreak = document.getElementById('score-streak');
+    const elBestStreak = document.getElementById('best-streak');
+    const elProgressBar = document.getElementById('progress-bar');
+
+    const elCardBabBadge = document.getElementById('card-bab-badge');
+    const elKanjiDisplay = document.getElementById('kanji-display');
+    const elKanjiHintType = document.getElementById('kanji-hint-type');
+    const elQuestionCard = document.getElementById('question-card');
+    const elOptionsContainer = document.getElementById('options-container');
+
+    const elFeedbackPanel = document.getElementById('feedback-panel');
+    const elFeedbackTitle = document.getElementById('feedback-title');
+    const elFeedbackDetail = document.getElementById('feedback-detail');
+
+    const elPostSubmitActions = document.getElementById('post-submit-actions');
+    const elBtnNext = document.getElementById('btn-next');
+
+    // Chapter Picker Elements
+    const elBabPickerPanel = document.getElementById('bab-picker-panel');
+    const elBabPickerChevron = document.getElementById('bab-picker-chevron');
+    const elBabPillsGrid = document.getElementById('bab-pills-grid');
+    const elSelectedBabSummary = document.getElementById('selected-bab-summary');
+
+    // Summary Elements
+    const elFinalCorrect = document.getElementById('final-correct');
+    const elFinalWrong = document.getElementById('final-wrong');
+    const elFinalAccuracy = document.getElementById('final-accuracy');
+    const elFinalStreak = document.getElementById('final-streak');
+    const elAutoStatus = document.getElementById('auto-reshuffle-status');
+    const elBtnToggleAuto = document.getElementById('btn-toggle-auto');
+    const elBtnRestartShuffled = document.getElementById('btn-restart-shuffled');
+    const elBtnPracticeMistakes = document.getElementById('btn-practice-mistakes');
+    const elMistakesContainer = document.getElementById('mistakes-container');
+    const elMistakesCount = document.getElementById('mistakes-count');
+    const elMistakesList = document.getElementById('mistakes-list');
+
+    // Modal & Toast
+    const elVocabModal = document.getElementById('vocab-modal');
+    const elVocabSearch = document.getElementById('vocab-search');
+    const elVocabBabFilter = document.getElementById('vocab-bab-filter');
+    const elVocabListBody = document.getElementById('vocab-list-body');
+    const elModalFilteredCount = document.getElementById('modal-filtered-count');
+    const elModalTotalCount = document.getElementById('modal-total-count');
+    const elToastBox = document.getElementById('toast-box');
+    const elToastMessage = document.getElementById('toast-message');
+
+    // =========================================================================
+    // 4. UTILITY FUNCTIONS (ESCAPE HTML, SHUFFLE, DISTRACTORS, SPEECH, TOAST)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fisherYatesShuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Build exact 100-question queue without back-to-back identical Kanji
+    function buildQuestionQueue(pool, targetCount = TOTAL_QUESTIONS) {
+      if (!pool || pool.length === 0) return [];
+      const queue = [];
+      while (queue.length < targetCount) {
+        const chunk = fisherYatesShuffle(pool);
+        if (queue.length > 0 && chunk.length > 1 && queue[queue.length - 1].kanji === chunk[0].kanji) {
+          [chunk[0], chunk[1]] = [chunk[1], chunk[0]];
+        }
+        queue.push(...chunk);
+      }
+      return queue.slice(0, targetCount);
+    }
+
+    // Generate 4 smart multiple-choice options (1 correct + 3 plausible distractors)
+    function generateSmartOptions(targetItem) {
+      const options = [
+        {
+          hiragana: targetItem.hiragana,
+          romaji: targetItem.romaji,
+          arti: targetItem.arti,
+          isCorrect: true
+        }
+      ];
+
+      const usedSignatures = new Set([
+        `${targetItem.hiragana}|${targetItem.arti}`
+      ]);
+
+      const tryAddOption = (hiragana, romaji, arti) => {
+        const sig = `${hiragana}|${arti}`;
+        if (usedSignatures.has(sig)) return false;
+        usedSignatures.add(sig);
+        options.push({
+          hiragana,
+          romaji,
+          arti,
+          isCorrect: false
+        });
+        return true;
+      };
+
+      // Extract pure kanji characters from the target word to find siblings
+      const baseKanjiChars = targetItem.kanji.replace(/[~〜～ぁ-んァ-ン0-9]/g, '').split('');
+      const sameKanjiSiblings = VOCAB_DATA.filter(v => {
+        if (v.kanji === targetItem.kanji) return false;
+        return baseKanjiChars.some(ch => ch && v.kanji.includes(ch));
+      });
+
+      const sameChapterItems = VOCAB_DATA.filter(v =>
+        v.kanji !== targetItem.kanji && v.bab === targetItem.bab
+      );
+      const allOtherItems = VOCAB_DATA.filter(v => v.kanji !== targetItem.kanji);
+
+      const shuffledSiblings = fisherYatesShuffle(sameKanjiSiblings);
+      const shuffledSameBab = fisherYatesShuffle(sameChapterItems);
+      const shuffledAll = fisherYatesShuffle(allOtherItems);
+
+      // Strategy 1: Swap reading/meaning with a related Kanji or same-chapter item
+      const primaryRefPool = shuffledSiblings.length > 0 ? shuffledSiblings : shuffledSameBab;
+      if (primaryRefPool.length > 0) {
+        const partner = primaryRefPool[0];
+        // Correct reading paired with wrong meaning
+        tryAddOption(targetItem.hiragana, targetItem.romaji, partner.arti);
+        // Related reading paired with correct meaning
+        if (options.length < 4) {
+          tryAddOption(partner.hiragana, partner.romaji, targetItem.arti);
+        }
+      }
+
+      // Strategy 2: Add real entries sharing the same Kanji root
+      for (const candidate of shuffledSiblings) {
+        if (options.length >= 4) break;
+        tryAddOption(candidate.hiragana, candidate.romaji, candidate.arti);
+      }
+
+      // Strategy 3: Add real entries from the same chapter
+      for (const candidate of shuffledSameBab) {
+        if (options.length >= 4) break;
+        tryAddOption(candidate.hiragana, candidate.romaji, candidate.arti);
+      }
+
+      // Strategy 4: Fallback to any remaining vocabulary from Bab 1-11
+      for (const candidate of shuffledAll) {
+        if (options.length >= 4) break;
+        tryAddOption(candidate.hiragana, candidate.romaji, candidate.arti);
+      }
+
+      return fisherYatesShuffle(options);
+    }
+
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleanText = String(text).replace(/[~〜～]/g, '');
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        // Ignore speech synthesis restrictions
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, icon = '🔀') {
+      elToastMessage.textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      elToastBox.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        elToastBox.classList.add('hidden');
+      }, 2500);
+    }
+
+    // =========================================================================
+    // 5. CHAPTER FILTERING & UI SYNC (BAB 1 - 11)
+    // =========================================================================
+    function formatSelectedBabsLabel() {
+      const sorted = Array.from(selectedBabs).sort((a, b) => a - b);
+      if (sorted.length === 11) return 'Semua Bab (1–11)';
+      if (sorted.length === 1) return `Bab ${sorted[0]}`;
+
+      const isContiguous = sorted.every((val, idx) => idx === 0 || val === sorted[idx - 1] + 1);
+      if (isContiguous) {
+        return `Bab ${sorted[0]}–${sorted[sorted.length - 1]}`;
+      }
+      if (sorted.length <= 5) {
+        return `Bab ${sorted.join(', ')}`;
+      }
+      return `${sorted.length} Bab Terpilih (${sorted[0]}..${sorted[sorted.length - 1]})`;
+    }
+
+    function getFilteredPool() {
+      return VOCAB_DATA.filter(item => selectedBabs.has(item.bab));
+    }
+
+    function syncAudioButtonUI() {
+      const iconEl = document.getElementById('audio-toggle-icon');
+      const labelEl = document.getElementById('audio-toggle-label');
+      const btnEl = document.getElementById('btn-toggle-audio');
+
+      if (autoAudioEnabled) {
+        iconEl.textContent = '🔊';
+        labelEl.textContent = 'Auto-Audio: ON';
+        btnEl.className = 'px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigojp-50 text-indigojp-700 border border-indigojp-100 hover:bg-indigojp-100 transition flex items-center gap-1.5 cursor-pointer';
+      } else {
+        iconEl.textContent = '🔇';
+        labelEl.textContent = 'Auto-Audio: OFF';
+        btnEl.className = 'px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-500 border border-stone-200 hover:bg-stone-200 transition flex items-center gap-1.5 cursor-pointer';
+      }
+    }
+
+    function syncChapterSelectionUI() {
+      const pool = getFilteredPool();
+      const label = formatSelectedBabsLabel();
+
+      elHeaderSubtitle.textContent = `${label} (${pool.length} kata) • Pilihan Ganda (100 Soal)`;
+      elSelectedBabSummary.textContent = `Terpilih: ${label} • Total ${pool.length} kosakata`;
+
+      // Update preset tabs highlight
+      document.querySelectorAll('.preset-tab').forEach(btn => {
+        const isMatch = btn.dataset.preset === activePreset;
+        if (isMatch) {
+          btn.classList.add('bg-indigojp-700', 'text-white', 'shadow-sm', 'font-bold');
+          btn.classList.remove('bg-stone-100', 'text-stone-600', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-indigojp-700', 'text-white', 'shadow-sm', 'font-bold');
+          btn.classList.add('bg-stone-100', 'text-stone-600', 'font-semibold');
+        }
+      });
+
+      // Update 11 individual chapter pills
+      document.querySelectorAll('.bab-pill-btn').forEach(btn => {
+        const babNum = Number(btn.dataset.bab);
+        if (selectedBabs.has(babNum)) {
+          btn.classList.add('bg-indigojp-700', 'text-white', 'border-indigojp-700', 'font-bold');
+          btn.classList.remove('bg-white', 'text-stone-600', 'border-stone-200', 'font-medium');
+        } else {
+          btn.classList.remove('bg-indigojp-700', 'text-white', 'border-indigojp-700', 'font-bold');
+          btn.classList.add('bg-white', 'text-stone-600', 'border-stone-200', 'font-medium');
+        }
+      });
+    }
+
+    function initChapterControls() {
+      // Build 11 chapter pills
+      elBabPillsGrid.innerHTML = ALL_BABS.map(bab => `
+        <button
+          type="button"
+          data-bab="${bab}"
+          class="bab-pill-btn py-1.5 px-1 rounded-lg border text-xs transition text-center cursor-pointer"
+          title="Bab ${bab} (${RAW_CHAPTER_DATA[bab].length} kata)"
+        >
+          ${bab}
+        </button>
+      `).join('');
+
+      // Attach click listener to each chapter pill
+      elBabPillsGrid.querySelectorAll('.bab-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const babNum = Number(btn.dataset.bab);
+          if (selectedBabs.has(babNum)) {
+            if (selectedBabs.size === 1) {
+              showToast('Minimal 1 bab harus dipilih!', '⚠️');
+              return;
+            }
+            selectedBabs.delete(babNum);
+          } else {
+            selectedBabs.add(babNum);
+          }
+          activePreset = selectedBabs.size === 11 ? 'all' : 'custom';
+          saveState();
+          syncChapterSelectionUI();
+          startNewSession(null, `Memuat 100 soal acak: ${formatSelectedBabsLabel()}`);
+        });
+      });
+
+      // Populate modal chapter dropdown
+      ALL_BABS.forEach(bab => {
+        const opt = document.createElement('option');
+        opt.value = String(bab);
+        opt.textContent = `Bab ${bab} (${RAW_CHAPTER_DATA[bab].length} kata)`;
+        elVocabBabFilter.appendChild(opt);
+      });
+
+      syncChapterSelectionUI();
+    }
+
+    // =========================================================================
+    // 6. QUIZ ENGINE & UI RENDERING
+    // =========================================================================
+    function startNewSession(customPool = null, toastText = null) {
+      stopAutoReshuffleTimer();
+      const pool = customPool || getFilteredPool();
+      quizQueue = buildQuestionQueue(pool, TOTAL_QUESTIONS);
+      currentIndex = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      streakCount = 0;
+      sessionMaxStreak = 0;
+      sessionMistakes = [];
+      isAnswered = false;
+
+      elSummaryView.classList.add('hidden');
+      elQuizView.classList.remove('hidden');
+
+      updateScoreHeader();
+      renderCurrentQuestion();
+
+      if (toastText) {
+        showToast(toastText, '🔀');
+      }
+    }
+
+    function updateScoreHeader() {
+      elCurrentNum.textContent = Math.min(currentIndex + 1, TOTAL_QUESTIONS);
+      elScoreCorrect.textContent = correctCount;
+      elScoreWrong.textContent = wrongCount;
+      elScoreStreak.textContent = streakCount;
+      elBestStreak.textContent = bestStreakAllTime;
+
+      const pct = ((currentIndex + (isAnswered ? 1 : 0)) / TOTAL_QUESTIONS) * 100;
+      elProgressBar.style.width = `${Math.max(1, pct)}%`;
+    }
+
+    function renderCurrentQuestion() {
+      const item = quizQueue[currentIndex];
+      if (!item) return;
+
+      isAnswered = false;
+
+      elQuestionCard.classList.remove('animate-pop');
+      void elQuestionCard.offsetWidth;
+      elQuestionCard.classList.add('animate-pop');
+
+      elCardBabBadge.textContent = `Kanji N5 • Bab ${item.bab}`;
+      elKanjiDisplay.textContent = item.kanji;
+
+      if (item.kanji.includes('〜') || item.kanji.includes('～') || item.kanji.includes('~')) {
+        elKanjiHintType.textContent = 'Imbuhan / Kata Satuan — Pilih cara baca dan artinya';
+      } else {
+        elKanjiHintType.textContent = 'Pilih cara baca (Hiragana + Romaji) dan arti Bahasa Indonesia yang tepat';
+      }
+
+      // Generate & render 4 multiple-choice buttons (A, B, C, D)
+      currentOptions = generateSmartOptions(item);
+      elOptionsContainer.innerHTML = currentOptions.map((opt, idx) => `
+        <button
+          type="button"
+          data-opt-index="${idx}"
+          class="option-btn w-full text-left px-4 py-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-indigojp-600 hover:bg-indigojp-50/40 active:scale-[0.995] transition flex items-center gap-3.5 cursor-pointer group"
+        >
+          <span class="opt-letter w-9 h-9 rounded-xl bg-stone-100 group-hover:bg-indigojp-700 group-hover:text-white text-stone-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+            ${OPTION_LABELS[idx]}
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="font-jp font-bold text-base sm:text-lg text-indigojp-900 leading-snug">
+              ${escapeHtml(opt.hiragana)} <span class="font-sans font-medium text-xs sm:text-sm text-stone-500">(${escapeHtml(opt.romaji)})</span>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-stone-700 mt-0.5">
+              — ${escapeHtml(opt.arti)}
+            </div>
+          </div>
+          <span class="opt-status-icon hidden text-lg font-black shrink-0"></span>
+        </button>
+      `).join('');
+
+      elOptionsContainer.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.optIndex);
+          handleOptionSelect(idx);
+        });
+      });
+
+      elFeedbackPanel.classList.add('hidden');
+      elPostSubmitActions.classList.add('hidden');
+
+      elBtnNext.textContent = currentIndex === TOTAL_QUESTIONS - 1
+        ? 'Lihat Ringkasan Hasil (100 Soal) →'
+        : 'Soal Berikutnya →';
+
+      updateScoreHeader();
+
+      if (autoAudioEnabled) {
+        speakJapanese(item.hiragana);
+      }
+    }
+
+    function handleOptionSelect(selectedIndex) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const item = quizQueue[currentIndex];
+      const chosenOption = currentOptions[selectedIndex];
+      const isCorrect = Boolean(chosenOption && chosenOption.isCorrect);
+
+      // Lock & highlight all 4 options
+      const optionButtons = elOptionsContainer.querySelectorAll('.option-btn');
+      optionButtons.forEach((btn, idx) => {
+        const opt = currentOptions[idx];
+        const letterBadge = btn.querySelector('.opt-letter');
+        const statusIcon = btn.querySelector('.opt-status-icon');
+
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigojp-600', 'hover:bg-indigojp-50/40', 'cursor-pointer', 'group');
+        btn.classList.add('cursor-default');
+
+        if (opt.isCorrect) {
+          btn.classList.remove('border-stone-200', 'bg-white');
+          btn.classList.add('border-matcha-600', 'bg-matcha-50', 'ring-2', 'ring-matcha-600/20');
+          letterBadge.classList.remove('bg-stone-100', 'text-stone-700');
+          letterBadge.classList.add('bg-matcha-600', 'text-white');
+          statusIcon.textContent = '✓';
+          statusIcon.classList.remove('hidden');
+          statusIcon.classList.add('text-matcha-700');
+        } else if (idx === selectedIndex) {
+          btn.classList.remove('border-stone-200', 'bg-white');
+          btn.classList.add('border-vermilion-500', 'bg-vermilion-50', 'ring-2', 'ring-vermilion-500/20');
+          letterBadge.classList.remove('bg-stone-100', 'text-stone-700');
+          letterBadge.classList.add('bg-vermilion-500', 'text-white');
+          statusIcon.textContent = '✕';
+          statusIcon.classList.remove('hidden');
+          statusIcon.classList.add('text-vermilion-600');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Update score & show feedback banner
+      if (isCorrect) {
+        correctCount++;
+        streakCount++;
+        if (streakCount > sessionMaxStreak) {
+          sessionMaxStreak = streakCount;
+        }
+        if (streakCount > bestStreakAllTime) {
+          bestStreakAllTime = streakCount;
+          saveState();
+        }
+        elFeedbackPanel.className = 'rounded-2xl p-4 border-2 border-matcha-600/30 bg-matcha-50 animate-pop space-y-1 mt-4';
+        elFeedbackTitle.textContent = '🎉 Benar! Jawabanmu tepat.';
+        elFeedbackTitle.className = 'font-extrabold text-sm sm:text-base text-matcha-700';
+        elFeedbackDetail.textContent = `${item.kanji} dibaca ${item.hiragana} (${item.romaji}) — ${item.arti}`;
+      } else {
+        wrongCount++;
+        streakCount = 0;
+        elFeedbackPanel.className = 'rounded-2xl p-4 border-2 border-vermilion-500/30 bg-vermilion-50 animate-pop space-y-1 mt-4';
+        elFeedbackTitle.textContent = '❌ Kurang Tepat!';
+        elFeedbackTitle.className = 'font-extrabold text-sm sm:text-base text-vermilion-600';
+        elFeedbackDetail.textContent = `Jawaban yang benar: ${item.hiragana} (${item.romaji}) — ${item.arti}`;
+
+        if (!sessionMistakes.some(m => m.id === item.id)) {
+          sessionMistakes.push({
+            ...item,
+            userChoice: `${chosenOption.hiragana} (${chosenOption.romaji}) — ${chosenOption.arti}`
+          });
+        }
+      }
+
+      elFeedbackPanel.classList.remove('hidden');
+      elPostSubmitActions.classList.remove('hidden');
+
+      updateScoreHeader();
+
+      if (autoAudioEnabled) {
+        speakJapanese(item.hiragana);
+      }
+
+      setTimeout(() => elBtnNext.focus(), 30);
+    }
+
+    function goToNextQuestion() {
+      if (currentIndex < TOTAL_QUESTIONS - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishQuizSession();
+      }
+    }
+
+    // =========================================================================
+    // 7. COMPLETION & AUTO-RESHUFFLE LOGIC
+    // =========================================================================
+    function finishQuizSession() {
+      elQuizView.classList.add('hidden');
+      elSummaryView.classList.remove('hidden');
+
+      const accuracy = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+      elFinalCorrect.textContent = correctCount;
+      elFinalWrong.textContent = wrongCount;
+      elFinalAccuracy.textContent = `${accuracy}%`;
+      elFinalStreak.textContent = sessionMaxStreak;
+
+      if (sessionMistakes.length > 0) {
+        elBtnPracticeMistakes.classList.remove('hidden');
+        elMistakesContainer.classList.remove('hidden');
+        elMistakesCount.textContent = sessionMistakes.length;
+        elMistakesList.innerHTML = sessionMistakes.map(m => `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigojp-50 text-indigojp-700 shrink-0">Bab ${m.bab}</span>
+              <div>
+                <div class="font-jp font-bold text-lg text-indigojp-900">${escapeHtml(m.kanji)}</div>
+                <div class="text-xs text-stone-500 font-jp">${escapeHtml(m.hiragana)} (${escapeHtml(m.romaji)})</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-stone-800">${escapeHtml(m.arti)}</div>
+              <div class="text-[11px] text-vermilion-600">Pilihanmu: ${escapeHtml(m.userChoice)}</div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        elBtnPracticeMistakes.classList.add('hidden');
+        elMistakesContainer.classList.add('hidden');
+      }
+
+      startAutoReshuffleCountdown();
+    }
+
+    function startAutoReshuffleCountdown() {
+      stopAutoReshuffleTimer();
+      autoReshuffleSeconds = 5;
+      autoReshufflePaused = false;
+      elBtnToggleAuto.textContent = 'Jeda Otomatis';
+      elAutoStatus.innerHTML = `Otomatis mengacak 100 soal baru dalam <span id="countdown-sec" class="font-bold text-indigojp-700">${autoReshuffleSeconds}</span> detik...`;
+
+      autoReshuffleTimer = setInterval(() => {
+        if (autoReshufflePaused) return;
+        autoReshuffleSeconds--;
+        const secEl = document.getElementById('countdown-sec');
+        if (secEl) secEl.textContent = autoReshuffleSeconds;
+
+        if (autoReshuffleSeconds <= 0) {
+          stopAutoReshuffleTimer();
+          startNewSession(null, '100 soal baru otomatis diacak ulang!');
+        }
+      }, 1000);
+    }
+
+    function stopAutoReshuffleTimer() {
+      if (autoReshuffleTimer) {
+        clearInterval(autoReshuffleTimer);
+        autoReshuffleTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 8. VOCABULARY MODAL RENDERING
+    // =========================================================================
+    function renderVocabList() {
+      const q = elVocabSearch.value.toLowerCase().trim();
+      const babFilter = elVocabBabFilter.value;
+
+      const filtered = VOCAB_DATA.filter(item => {
+        const matchBab = babFilter === 'all' || item.bab === Number(babFilter);
+        if (!matchBab) return false;
+        if (!q) return true;
+        return (
+          item.kanji.toLowerCase().includes(q) ||
+          item.hiragana.includes(q) ||
+          item.romaji.toLowerCase().includes(q) ||
+          item.arti.toLowerCase().includes(q)
+        );
+      });
+
+      elModalFilteredCount.textContent = filtered.length;
+      elModalTotalCount.textContent = VOCAB_DATA.length;
+
+      if (filtered.length === 0) {
+        elVocabListBody.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-400">Kosakata tidak ditemukan.</div>`;
+        return;
+      }
+
+      elVocabListBody.innerHTML = filtered.map(item => `
+        <div class="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex items-center justify-between gap-2 hover:border-indigojp-600/40 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-jp font-bold text-xl text-indigojp-900">${escapeHtml(item.kanji)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigojp-50 text-indigojp-700">Bab ${item.bab}</span>
+            </div>
+            <div class="text-xs text-stone-500 font-jp mt-0.5">${escapeHtml(item.hiragana)} • <span class="font-sans">${escapeHtml(item.romaji)}</span></div>
+            <div class="text-sm font-semibold text-stone-800 mt-1">${escapeHtml(item.arti)}</div>
+          </div>
+          <button
+            type="button"
+            data-speak-text="${escapeHtml(item.hiragana)}"
+            class="modal-speak-btn p-2 rounded-xl bg-stone-100 hover:bg-indigojp-50 text-stone-600 hover:text-indigojp-700 transition shrink-0 cursor-pointer"
+            title="Putar Suara"
+          >
+            🔊
+          </button>
+        </div>
+      `).join('');
+    }
+
+    elVocabListBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.modal-speak-btn');
+      if (btn && btn.dataset.speakText) {
+        speakJapanese(btn.dataset.speakText);
+      }
+    });
+
+    // =========================================================================
+    // 9. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (!elVocabModal.classList.contains('hidden') || !elSummaryView.classList.contains('hidden')) {
+        if (e.key === 'Escape' && !elVocabModal.classList.contains('hidden')) {
+          elVocabModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+
+      if (!isAnswered) {
+        const keyMap = {
+          'a': 0, '1': 0,
+          'b': 1, '2': 1,
+          'c': 2, '3': 2,
+          'd': 3, '4': 3
+        };
+        if (key in keyMap && keyMap[key] < currentOptions.length) {
+          e.preventDefault();
+          handleOptionSelect(keyMap[key]);
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        goToNextQuestion();
+      }
+    });
+
+    elBtnNext.addEventListener('click', () => {
+      goToNextQuestion();
+    });
+
+    document.getElementById('btn-speak').addEventListener('click', () => {
+      const item = quizQueue[currentIndex];
+      if (item) speakJapanese(item.hiragana);
+    });
+
+    document.getElementById('btn-speak-feedback').addEventListener('click', () => {
+      const item = quizQueue[currentIndex];
+      if (item) speakJapanese(item.hiragana);
+    });
+
+    document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+      autoAudioEnabled = !autoAudioEnabled;
+      saveState();
+      syncAudioButtonUI();
+      if (autoAudioEnabled) {
+        showToast('Suara otomatis aktif', '🔊');
+      } else {
+        showToast('Suara otomatis dimatikan', '🔇');
+      }
+    });
+
+    document.getElementById('btn-reshuffle-now').addEventListener('click', () => {
+      startNewSession(null, '100 soal berhasil diacak ulang!');
+    });
+
+    elBtnRestartShuffled.addEventListener('click', () => {
+      startNewSession(null, '100 soal baru siap dikerjakan!');
+    });
+
+    elBtnPracticeMistakes.addEventListener('click', () => {
+      if (sessionMistakes.length > 0) {
+        startNewSession(sessionMistakes, `Mengacak 100 soal dari ${sessionMistakes.length} kanji yang salah!`);
+      }
+    });
+
+    elBtnToggleAuto.addEventListener('click', () => {
+      autoReshufflePaused = !autoReshufflePaused;
+      if (autoReshufflePaused) {
+        elBtnToggleAuto.textContent = 'Lanjutkan Otomatis';
+        elAutoStatus.textContent = 'Pengacakan otomatis dijeda.';
+      } else {
+        elBtnToggleAuto.textContent = 'Jeda Otomatis';
+        elAutoStatus.innerHTML = `Otomatis mengacak 100 soal baru dalam <span id="countdown-sec" class="font-bold text-indigojp-700">${autoReshuffleSeconds}</span> detik...`;
+      }
+    });
+
+    // Preset chapter range buttons
+    document.querySelectorAll('.preset-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        activePreset = preset;
+        if (preset === 'all') {
+          selectedBabs = new Set(ALL_BABS);
+        } else {
+          const [start, end] = preset.split('-').map(Number);
+          selectedBabs = new Set();
+          for (let b = start; b <= end; b++) {
+            selectedBabs.add(b);
+          }
+        }
+        saveState();
+        syncChapterSelectionUI();
+        startNewSession(null, `Memuat 100 soal acak untuk ${formatSelectedBabsLabel()}`);
+      });
+    });
+
+    // Toggle expandable chapter grid
+    document.getElementById('btn-toggle-bab-picker').addEventListener('click', () => {
+      babPickerOpen = !babPickerOpen;
+      elBabPickerPanel.classList.toggle('hidden', !babPickerOpen);
+      elBabPickerChevron.style.transform = babPickerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    document.getElementById('btn-bab-select-all').addEventListener('click', () => {
+      selectedBabs = new Set(ALL_BABS);
+      activePreset = 'all';
+      saveState();
+      syncChapterSelectionUI();
+      startNewSession(null, 'Semua Bab (1–11) dipilih! Mengacak 100 soal...');
+    });
+
+    document.getElementById('btn-bab-reset').addEventListener('click', () => {
+      selectedBabs = new Set([1]);
+      activePreset = 'custom';
+      saveState();
+      syncChapterSelectionUI();
+      startNewSession(null, 'Direset ke Bab 1! Mengacak 100 soal...');
+    });
+
+    // Vocabulary Modal Controls
+    document.getElementById('btn-vocab-drawer').addEventListener('click', () => {
+      elVocabSearch.value = '';
+      elVocabBabFilter.value = 'all';
+      renderVocabList();
+      elVocabModal.classList.remove('hidden');
+      setTimeout(() => elVocabSearch.focus(), 50);
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      elVocabModal.classList.add('hidden');
+    });
+
+    elVocabModal.addEventListener('click', (e) => {
+      if (e.target === elVocabModal) {
+        elVocabModal.classList.add('hidden');
+      }
+    });
+
+    elVocabSearch.addEventListener('input', renderVocabList);
+    elVocabBabFilter.addEventListener('change', renderVocabList);
+
+    // =========================================================================
+    // 10. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      elTotalVocabCount.textContent = VOCAB_DATA.length;
+      syncAudioButtonUI();
+      initChapterControls();
+      startNewSession();
+    });
+  </script>
+</body>
+</html>
+```
